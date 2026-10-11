@@ -299,7 +299,8 @@ function handleFill(correctAnswer, revealDef, displayAnswer, answerFull) {
 /**
  * Render an anagram question.
  * The student sees the definition as a prompt, then a rack of shuffled letter tiles.
- * Tapping a rack tile moves it to the answer field; tapping an answer tile returns it.
+ * Selecting a rack tile leaves a fixed-size placeholder in its original position while
+ * a copy appears in the answer field; tapping an answer tile restores the rack tile.
  */
 function renderAnagram(q, card) {
   // Determine scalable font size: shrink for long words
@@ -327,15 +328,16 @@ function renderAnagram(q, card) {
 
   // Build rack tiles
   const rack = document.getElementById('anagram-rack');
-  const answer = document.getElementById('anagram-answer');
 
-  // Each tile gets a unique id so we can track it across rack ↔ answer
+  // Each rack tile gets a stable id so its position remains fixed while a matching
+  // answer-field tile is shown above it.
   q.letters.forEach((letter, idx) => {
     const tile = document.createElement('div');
     tile.className = `anagram-tile ${tileFontClass}`;
     tile.id = `atile-${idx}`;
     tile.dataset.letter = letter;
     tile.dataset.idx = idx;
+    tile.dataset.placed = 'false';
     tile.textContent = letter.toUpperCase();
     tile.onclick = () => anagramRackTileClick(tile, q);
     rack.appendChild(tile);
@@ -352,26 +354,53 @@ function updateAnagramSubmitBtn(totalTiles) {
 }
 
 /**
- * Move a rack tile up to the answer field.
+ * Toggle a rack tile between its selectable letter state and its fixed placeholder state.
  */
-function anagramRackTileClick(tile, q) {
-  if (tile.dataset.placed === 'true') return;
-  tile.dataset.placed = 'true';
+function setAnagramRackTileUsed(tile, used, q) {
+  tile.dataset.placed = used ? 'true' : 'false';
+  tile.classList.toggle('tile-placeholder', used);
+  tile.textContent = used ? '' : tile.dataset.letter.toUpperCase();
+  tile.onclick = used ? null : () => anagramRackTileClick(tile, q);
+  if (used) tile.setAttribute('aria-hidden', 'true');
+  else tile.removeAttribute('aria-hidden');
+}
+
+/**
+ * Create a separate answer-field tile linked to a rack tile. Keeping the source tile
+ * in the rack prevents remaining letters from shifting under a fast tap.
+ */
+function makeAnagramAnswerTile(rackTile, q) {
+  const tile = rackTile.cloneNode(true);
+  tile.removeAttribute('id');
+  tile.classList.remove('tile-placeholder');
   tile.classList.add('placed');
-  // Remove click handler from rack behaviour; add return handler
+  tile.dataset.rackId = rackTile.id;
+  tile.dataset.placed = 'true';
+  tile.textContent = rackTile.dataset.letter.toUpperCase();
+  tile.removeAttribute('aria-hidden');
   tile.onclick = () => anagramAnswerTileClick(tile, q);
-  document.getElementById('anagram-answer').appendChild(tile);
+  return tile;
+}
+
+/**
+ * Place a copy of a rack tile in the answer field while retaining a placeholder in the rack.
+ */
+function anagramRackTileClick(rackTile, q) {
+  if (rackTile.dataset.placed === 'true') return;
+  const answerTile = makeAnagramAnswerTile(rackTile, q);
+  setAnagramRackTileUsed(rackTile, true, q);
+  document.getElementById('anagram-answer').appendChild(answerTile);
   updateAnagramSubmitBtn(q.letters.length);
 }
 
 /**
- * Return an answer-field tile back to the rack.
+ * Remove an answer-field tile and reactivate its original rack position.
  */
 function anagramAnswerTileClick(tile, q) {
-  tile.dataset.placed = 'false';
-  tile.classList.remove('placed');
-  tile.onclick = () => anagramRackTileClick(tile, q);
-  document.getElementById('anagram-rack').appendChild(tile);
+  const rackTile = document.getElementById(tile.dataset.rackId);
+  if (!rackTile) return;
+  setAnagramRackTileUsed(rackTile, false, q);
+  tile.remove();
   updateAnagramSubmitBtn(q.letters.length);
 }
 
@@ -421,9 +450,11 @@ function handleAnagramSubmit() {
       setTimeout(() => {
         const available = letterMap[letter];
         if (!available || available.length === 0) return;
-        const tile = available.shift();
-        tile.dataset.placed = 'true';
-        tile.classList.add('placed', 'tile-giveup');
+        const rackTile = available.shift();
+        const tile = makeAnagramAnswerTile(rackTile, q);
+        setAnagramRackTileUsed(rackTile, true, q);
+        tile.onclick = null;
+        tile.classList.add('tile-giveup');
         answerEl.appendChild(tile);
         if (i === correctLetters.length - 1) {
           setTimeout(() => {

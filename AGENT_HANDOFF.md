@@ -53,7 +53,7 @@ Part-of-speech labels use italic parentheticals without a full stop: `(n)`, `(v)
 
 - Only single words can be anagrams; phrases cannot.
 - The **answer field is above** the tile rack.
-- Tapping a rack tile moves it to the answer field; tapping a placed tile returns it.
+- Tapping a rack tile creates a matching answer tile but leaves a visible, non-interactive placeholder in that rack position; the remaining rack tiles and the rack itself must not shift. Tapping the answer tile restores its original rack tile.
 - The rack may wrap to two rows on a narrow mobile screen; the answer display must stay on one line with responsive tile sizing.
 - Submit is disabled until every tile has been placed, preventing accidental submission while selecting letters.
 - Correct answers show green tiles. Wrong answers show the attempted red tiles and a second green tile row containing the correct answer.

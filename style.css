@@ -763,7 +763,9 @@
   justify-content: center;
   align-items: center;
   gap: clamp(3px, 1.2vw, 6px);
-  min-height: 64px;
+  /* Reserve the tallest short-word tile from the start so selecting a letter never
+     pushes the rack down while a student is tapping it. */
+  min-height: 76px;
   padding: 10px 12px;
   border-radius: 14px;
   border: 2px dashed var(--border);
@@ -810,6 +812,21 @@
 .anagram-tile:active {
   transform: translateY(2px);
   box-shadow: 0 1px 0 #9a7a40, 0 2px 4px rgba(0,0,0,0.3);
+}
+
+/* A selected rack tile remains as a fixed-size, non-interactive slot. This prevents
+   the remaining letters from shifting position while students tap quickly. */
+.anagram-rack .anagram-tile.tile-placeholder {
+  background: linear-gradient(160deg, #66798b 0%, #526475 100%);
+  border-color: #718397;
+  box-shadow: none;
+  color: transparent;
+  cursor: default;
+  pointer-events: none;
+}
+.anagram-rack .anagram-tile.tile-placeholder:active {
+  transform: none;
+  box-shadow: none;
 }
 
 /* Font size tiers — controlled by JS class */
@@ -913,7 +930,9 @@
   .anagram-tile-font-md { font-size: 1.6rem; width: 54px; height: 60px; }
   .anagram-tile-font-sm { font-size: 1.3rem; width: 48px; height: 54px; }
   .anagram-tile-font-xs { font-size: 1.1rem; width: 42px; height: 48px; }
-  .anagram-answer { min-height: 76px; gap: 8px; }
+  /* Desktop md tiles are 60px tall; reserve their full height before selection so
+     the rack does not move when the first answer tile appears. */
+  .anagram-answer { min-height: 84px; gap: 8px; }
   .anagram-rack   { gap: 9px; flex-wrap: nowrap; } /* desktop has enough width — no wrapping needed */
   .btn-giveup { font-size: 1.05rem; padding: 15px 28px; }
   /* On desktop, placed tiles in answer field can be larger since viewport is wide */
