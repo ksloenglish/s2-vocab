@@ -33,6 +33,8 @@ This note gives a new agent enough context to resume work safely. It is delibera
 | `engine.js` | Question creation, distractors, matching allocation, anagrams and helper functions |
 | `ui.js` | DOM rendering, answer handlers, feedback, score/results and flashcards |
 
+The topbar’s rounded-square logo uses `assets/kslo-english-logo.png`. Preserve the image element and its `object-fit: contain` styling inside `.brand-logo`; do not replace it with the former text-only KSLO mark.
+
 ## Functional baseline to preserve
 
 ### Question types
@@ -74,6 +76,7 @@ Part-of-speech labels use italic parentheticals without a full stop: `(n)`, `(v)
 - Use British spelling and accurate, Oxford-style definitions; `sth`, `sb`, `sb's` and `be` are expected placeholders.
 - `sentenceForm` records the form appearing in the sentence. A genuinely split phrase uses ` / ` and the sentence must contain two `{BLANK}` tokens.
 - Preserve the textbook sentence. When source context separates two parts of a target phrase, use a source-faithful `fill2` mapping (e.g. `have / control over` around “very little”); never rewrite, shorten, add to, or change the tense of the sentence merely to force a single blank or base-form answer.
+- In a normal `fill` question for a `be`-led phrase, show the form of **be** in the prompt — including `be`, `am`, `is`, `are`, `was`, `were`, `been` and `being` — and require students to type only the remaining words. Do not accept the full phrase with that supplied be-form typed again.
 - `cefrLevel` is optional and is for confirmed **word** matches only; do not infer a level or add it to phrases.
 - `isVerbLed: false` is an optional **phrase-only** field for fixed expressions, noun phrases, connectors and participial phrases that must never be conjugated as 1B distractors. Use it only when the phrase is genuinely not verb-led; existing automatic guards still cover article-, preposition-, modal- and `be`-led phrases.
 - Register a new unit in both `UNITS` and `TERM_UNITS`.

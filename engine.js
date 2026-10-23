@@ -1093,11 +1093,15 @@ function makeQ_Fill(item, fullPool) {
   // but also catches any future case where sentenceForm word count < item word count.
   const _itemWords = item.item.replace(/\.\.\./g, '').trim().split(/\s+/).filter(Boolean);
   const _sfWords   = _rawAns.replace(/\.\.\./g, '').trim().split(/\s+/).filter(Boolean);
-  // Normalise: strip leading be-forms and articles from both sides for comparison
-  const _BE = new Set(['be','is','are','was','were','am','been']);
+  // Normalise: strip leading be-forms/articles and Oxford placeholders from both
+  // sides for comparison. A placeholder such as `sth` can be supplied by the
+  // sentence context and must not turn a normal fill into a false split fallback.
+  const _BE = new Set(['be','is','are','was','were','am','been','being']);
+  const _PLACEHOLDERS = new Set(['sth','sb',"sb's"]);
   const _stripLeading = arr => (_BE.has(arr[0]?.toLowerCase()) || arr[0]?.toLowerCase() === 'a' || arr[0]?.toLowerCase() === 'an') ? arr.slice(1) : arr;
-  const _itemCore = _stripLeading(_itemWords);
-  const _sfCore   = _stripLeading(_sfWords);
+  const _normaliseWords = arr => _stripLeading(arr).filter(word => !_PLACEHOLDERS.has(word.toLowerCase()));
+  const _itemCore = _normaliseWords(_itemWords);
+  const _sfCore   = _normaliseWords(_sfWords);
   if (_sfCore.length < _itemCore.length) return makeQ_1B(item, fullPool);
   const rawAnswer = item.sentenceForm || item.item;
   const sentenceStart = isSentenceStart(item.sentence);
@@ -1110,12 +1114,14 @@ function makeQ_Fill(item, fullPool) {
   let prefixText = '';   // plain-text prefix to inject before the hint
   let hintAnswer = rawAnswer; // the portion the student must type
 
-  const BE_FORMS = new Set(['be','is','are','was','were','am','been']);
+  const BE_FORMS = new Set(['be','is','are','was','were','am','been','being']);
+  let strippedBePrefix = false;
   if (BE_FORMS.has(firstWord) && rawWords.length > 1) {
-    // be-led phrase (including conjugated forms): provide the 'be' verb in the sentence,
-    // student types only the rest (e.g. 'was befriended by' → prefix 'was', hint 'befriended by')
+    // Be-led phrase (including progressive 'being'): provide the be-form in the
+    // sentence, and require students to type only the remaining content words.
     prefixText = firstWord + ' ';
     hintAnswer = rawWords.slice(1).join(' ');
+    strippedBePrefix = true;
   } else if ((firstWord === 'a' || firstWord === 'an') && rawWords.length > 1) {
     // article-led phrase: provide 'a'/'an' in the sentence, student types the rest
     prefixText = rawWords[0] + ' '; // preserve original capitalisation from rawAnswer
@@ -1141,8 +1147,10 @@ function makeQ_Fill(item, fullPool) {
   let sentenceDisplay = item.sentence.replace('{BLANK}', fullHintDisplay);
   sentenceDisplay = sentenceDisplay.replace(/\{BLANK\}/g, '_____');
 
-  // The answer the student must type is the hintAnswer (without the stripped prefix).
-  // Also accept the full rawAnswer as correct (in case student types the whole phrase).
+  // The answer the student must type is the hintAnswer (without the supplied be-form).
+  // For be-led phrases, do not accept the full rawAnswer: the auxiliary is deliberately
+  // provided in the question. Preserve the existing forgiving full-answer acceptance
+  // for non-be items, including article-led phrases.
   const acceptedAnswer = hintAnswer.toLowerCase();
   const acceptedFull = rawAnswer.toLowerCase();
 
@@ -1152,7 +1160,7 @@ function makeQ_Fill(item, fullPool) {
     prompt: italicise(sentenceDisplay),
     hint: italicise(fullHintDisplay),  // must match DOM innerHTML (italicise applied to prompt)
     answer: acceptedAnswer,
-    answerFull: acceptedFull,
+    answerFull: strippedBePrefix ? '' : acceptedFull,
     // displayAnswer is what the student was supposed to TYPE.
     // When a be-prefix is present (e.g. 'are'), it is already shown as plain text in the sentence,
     // so the reveal must show only hintAnswer (e.g. 'specifically designed to'), not the full phrase.
