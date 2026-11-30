@@ -356,10 +356,10 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible, input:focu
   .screen { padding-top: 34px; }
   .title-layout { display: grid; grid-template-columns: 0.85fr 1.15fr; border: 2px solid var(--border); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--border); background: var(--card); overflow: hidden; }
   .hero { margin: 0; padding: 28px 30px 30px; border-right: 2px solid var(--border); display: flex; flex-direction: column; }
-  .hero-mark { display: block; position: relative; height: 350px; margin: 4px 0 15px; }
+  .hero-mark { display: block; position: relative; height: calc(350px - 24px); margin: 4px 0 15px; }
   .hero-wordmark { display: inline-flex; flex-direction: column; align-items: flex-start; transform: rotate(-8deg); transform-origin: center; }
   .hero-s2 { display: block; font-family: var(--display); font-size: 220px; line-height: 1; letter-spacing: -0.085em; color: var(--text); text-shadow: 8px 9px 0 var(--accent); }
-  .hero-vocab { display: flex; justify-content: space-between; width: 100%; font-family: var(--display); font-size: 64px; line-height: 1.15; letter-spacing: 0; color: var(--text); text-shadow: 3px 3px 0 var(--accent); }
+  .hero-vocab { display: flex; justify-content: space-between; width: 100%; margin-top: -24px; font-family: var(--display); font-size: 64px; line-height: 1.15; letter-spacing: 0; color: var(--text); text-shadow: 3px 3px 0 var(--accent); }
   .star-sticker { --star: polygon(50% 0%, 60% 17%, 77% 6%, 78% 27%, 98% 25%, 86% 44%, 100% 55%, 80% 64%, 87% 85%, 65% 80%, 56% 100%, 45% 82%, 26% 96%, 25% 75%, 4% 80%, 15% 60%, 0% 48%, 21% 41%, 11% 20%, 34% 24%); position: absolute; right: -6px; top: -4px; width: 142px; height: 142px; background: var(--text); clip-path: var(--star); transform: rotate(9deg); }
   .star-sticker span { display: flex; align-items: center; justify-content: center; text-align: center; width: calc(100% - 6px); height: calc(100% - 6px); margin: 3px; padding: 24px 22px; background: #ffbf94; clip-path: var(--star); font-size: 0.68rem; line-height: 1.25; font-weight: 900; text-transform: uppercase; }
   .sticker-label { display: block; }
