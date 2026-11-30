@@ -38,6 +38,7 @@ The topbar’s rounded-square logo uses `assets/kslo-english-logo.png`. Preserve
 ### Street Pop display safeguards
 
 - Keep cream surfaces, lime selections, cobalt actions, dark outlines and bold self-hosted fonts; keep question surfaces quiet. Font files and their OFL licences live under `assets/fonts/`; no external JS or build step is needed.
+- Keep the home headline fixed as **S2 VOCAB**, not a rotating greeting. The explosion sticker uses a single centred inner label with generous padding (`24px 22px`) so its words never touch the polygon edges. Keep only copyright and the release version in the footer; do not restore its removed slogan.
 - For design-only work, leave `data.js` and `engine.js` unchanged unless a separate functional change is authorised. Retain existing IDs, handlers, defaults and answer-state classes.
 - Current unit selection is direct multi-selection, with **no All Units button**. First Term is Units 1/2/3; Second Term is Units 4/5/8. Unit 6 data remains archived outside `TERM_UNITS`.
 - Keep `--hint` dark amber on light surfaces. Original engine hint markup retains its gold inline colour; CSS recolours it so answer-replacement matching stays intact. Do not rewrite the engine hint strings for a palette change.

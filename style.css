@@ -253,9 +253,8 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible, input:focu
 
 /* Footer is part of the identity, not an extra navigation bar. */
 .site-footer { flex-shrink: 0; margin-top: auto; background: var(--text); color: var(--bg); padding: 18px 24px; }
-.footer-inner { display: flex; justify-content: space-between; align-items: center; gap: 24px; max-width: 1160px; margin: auto; }
-.footer-motto { font-weight: 800; font-size: 0.85rem; }
-.footer-credit { text-align: right; color: #d3d1c7; font-size: 0.7rem; }
+.footer-inner { display: flex; justify-content: center; align-items: center; gap: 24px; max-width: 1160px; margin: auto; }
+.footer-credit { text-align: center; color: #d3d1c7; font-size: 0.7rem; }
 .version-stamp { display: block; margin-top: 3px; font: 0.65rem/1.5 ui-monospace, monospace; color: #aba99e; }
 
 /* Hover is pointer-only; keyboard focus stays visible without sticky touch rings. */
@@ -360,7 +359,8 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible, input:focu
   .hero-mark { display: block; position: relative; height: 236px; margin: 4px 0 15px; }
   .hero-s2 { display: block; font-family: var(--display); font-size: 220px; line-height: 1; letter-spacing: -0.085em; color: var(--text); text-shadow: 8px 9px 0 var(--accent); transform: rotate(-8deg); transform-origin: center; }
   .star-sticker { --star: polygon(50% 0%, 60% 17%, 77% 6%, 78% 27%, 98% 25%, 86% 44%, 100% 55%, 80% 64%, 87% 85%, 65% 80%, 56% 100%, 45% 82%, 26% 96%, 25% 75%, 4% 80%, 15% 60%, 0% 48%, 21% 41%, 11% 20%, 34% 24%); position: absolute; right: -6px; top: -4px; width: 142px; height: 142px; background: var(--text); clip-path: var(--star); transform: rotate(9deg); }
-  .star-sticker span { display: flex; align-items: center; justify-content: center; text-align: center; width: calc(100% - 6px); height: calc(100% - 6px); margin: 3px; background: #ffbf94; clip-path: var(--star); font-size: 0.75rem; line-height: 1.2; font-weight: 900; text-transform: uppercase; }
+  .star-sticker span { display: flex; align-items: center; justify-content: center; text-align: center; width: calc(100% - 6px); height: calc(100% - 6px); margin: 3px; padding: 24px 22px; background: #ffbf94; clip-path: var(--star); font-size: 0.68rem; line-height: 1.25; font-weight: 900; text-transform: uppercase; }
+  .sticker-label { display: block; }
   .hero-spark { position: absolute; left: 0; top: -12px; font-size: 2.7rem; transform: rotate(-12deg); }
   .hero h1 { font-size: clamp(2.4rem, 4.6vw, 3.4rem); max-width: 10ch; align-self: flex-start; }
   .hero p { font-size: 0.94rem; }

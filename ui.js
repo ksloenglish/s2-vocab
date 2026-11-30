@@ -957,18 +957,6 @@ const scheduleDisplayLayout = (() => {
 selectLang('zh');
 validateData();
 initDisplayAccessibility();
-// Random title greeting
-(function() {
-  const greetings = [
-    'Ready for the challenge?',
-    'Challenge time!',
-    'Ready to begin?',
-    "Let's get started!",
-    'Set your challenge!'
-  ];
-  const el = document.getElementById('title-greeting');
-  if (el) el.textContent = greetings[Math.floor(Math.random() * greetings.length)];
-})();
 
 (function() {
   const el = document.getElementById('copyright-year');
