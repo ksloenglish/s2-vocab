@@ -38,7 +38,13 @@ function updateHUD() {
 function showScreen(id) {
   // 6. Screen fade is handled by CSS animation on .screen.active
   document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+  const screen = document.getElementById(id);
+  screen.classList.add('active');
+  const skipLink = document.querySelector('.skip-link');
+  if (skipLink) skipLink.setAttribute('href', '#' + id);
+  scheduleDisplayLayout();
+  // Focus now, before rendering: existing fill-input autofocus can then take over.
+  screen.focus({ preventScroll: true });
 }
 
 function renderQuestion() {
@@ -89,7 +95,7 @@ function renderMCQ(q, card) {
     </div>
     <div class="q-text">${q.prompt}</div>
     <div class="mcq-options" id="mcq-opts"></div>
-    <div class="def-reveal" id="def-reveal"></div>
+    <div class="def-reveal" id="def-reveal" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
   const optsDiv = document.getElementById('mcq-opts');
   const displayOpts = q.displayOptions || q.options.map(o => italicise(o));
@@ -132,20 +138,20 @@ function renderFill2(q, card) {
       <span class="q-type-badge badge-fill">Fill in the Blanks</span>
       ${unitBadgeHTML(q.item && q.item.unitId)}
     </div>
-    <div class="q-text">${q.prompt}</div>
+    <div class="q-text" id="q-prompt">${q.prompt}</div>
     <div class="fill2-inputs">
       <div class="fill2-row">
-        <span class="fill2-row-label">Blank 1</span>
-        <input type="text" class="fill-input" id="fill2-1" placeholder="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <label class="fill2-row-label" for="fill2-1">Blank 1</label>
+        <input type="text" class="fill-input" id="fill2-1" aria-describedby="q-prompt" placeholder="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
       </div>
       <div class="fill2-row">
-        <span class="fill2-row-label">Blank 2</span>
-        <input type="text" class="fill-input" id="fill2-2" placeholder="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
+        <label class="fill2-row-label" for="fill2-2">Blank 2</label>
+        <input type="text" class="fill-input" id="fill2-2" aria-describedby="q-prompt" placeholder="" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" />
       </div>
       <button class="btn-submit" id="btn-submit-fill2" onclick="handleFill2()">Submit</button>
     </div>
-    <div class="fill-feedback" id="fill-feedback"></div>
-    <div class="def-reveal" id="def-reveal"></div>
+    <div class="fill-feedback" id="fill-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="def-reveal" id="def-reveal" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
   const i1 = document.getElementById('fill2-1');
   const i2 = document.getElementById('fill2-2');
@@ -196,7 +202,7 @@ function handleFill2() {
     // Replace each hint inline in the sentence with the highlighted correct answer
     const qText = document.querySelector('.q-text');
     if (qText && q.hints) {
-      const ansStyle = 'color:#FFD700;font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em';
+      const ansStyle = 'color:var(--hint);font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em';
       let html = qText.innerHTML;
       if (q.hints[0]) html = html.replace(q.hints[0], `<span style="${ansStyle}">${q.answers[0]}</span>`);
       if (q.hints[1]) html = html.replace(q.hints[1], `<span style="${ansStyle}">${q.answers[1]}</span>`);
@@ -220,13 +226,13 @@ function renderFill(q, card) {
       <span class="q-type-badge badge-fill">Fill in the Blank</span>
       ${unitBadgeHTML(q.item && q.item.unitId)}
     </div>
-    <div class="q-text">${q.prompt}</div>
+    <div class="q-text" id="q-prompt">${q.prompt}</div>
     <div class="fill-wrap">
-      <input type="text" class="fill-input" id="fill-input" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false" />
+      <input type="text" class="fill-input" id="fill-input" aria-label="Answer" aria-describedby="q-prompt" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false" />
       <button class="btn-submit" id="btn-submit-fill" onclick="handleFill('${escapeForAttr(q.answer)}', '${escapeForAttr(q.revealDef)}', '${escapeForAttr(q.displayAnswer || q.answer)}', '${escapeForAttr(q.answerFull || '')}')">Submit</button>
     </div>
-    <div class="fill-feedback" id="fill-feedback"></div>
-    <div class="def-reveal" id="def-reveal"></div>
+    <div class="fill-feedback" id="fill-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
+    <div class="def-reveal" id="def-reveal" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
   const input = document.getElementById('fill-input');
   input.addEventListener('keydown', e => {
@@ -237,7 +243,8 @@ function renderFill(q, card) {
   input.addEventListener('focus', () => {
     setTimeout(() => {
       const card = document.getElementById('q-card');
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (card) card.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
     }, 200);
   });
   input.focus();
@@ -277,7 +284,7 @@ function handleFill(correctAnswer, revealDef, displayAnswer, answerFull) {
     // Replace the hint in the sentence prompt with the highlighted correct answer
     const qText = document.querySelector('.q-text');
     if (qText) {
-      const answerSpan = `<span style="color:#FFD700;font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em">${displayAnswer}</span>`;
+      const answerSpan = `<span style="color:var(--hint);font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em">${displayAnswer}</span>`;
       // q.hint contains the HTML of the hint (first-letter + underscores); replace it with the answer span
       const currentQ = questions[currentQIndex];
       if (currentQ && currentQ.hint) {
@@ -293,6 +300,30 @@ function handleFill(correctAnswer, revealDef, displayAnswer, answerFull) {
   }
 
   document.getElementById('btn-next').classList.add('show');
+}
+
+// Display-only semantics for clickable divs; keyboard activation uses the existing click path.
+function labelClickControl(el, label, disabled = false) {
+  el.setAttribute('role', 'button');
+  el.setAttribute('aria-label', label);
+  setClickControlDisabled(el, disabled);
+}
+
+function setClickControlDisabled(el, disabled) {
+  el.setAttribute('aria-disabled', String(disabled));
+  el.tabIndex = disabled ? -1 : 0;
+  // Assign once, including on cloned tiles: no native button activation or duplicate listeners.
+  el.onkeydown = disabled ? null : clickControlKeydown;
+}
+
+function clickControlKeydown(e) {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault();
+  e.stopPropagation();
+  const el = e.currentTarget;
+  if (!e.repeat && el.getAttribute('aria-disabled') !== 'true' && typeof el.onclick === 'function') {
+    el.click();
+  }
 }
 
 // ---- ANAGRAM ----
@@ -323,7 +354,7 @@ function renderAnagram(q, card) {
     <div class="anagram-btns">
       <button class="btn-submit" id="btn-anagram-submit" onclick="handleAnagramSubmit()" disabled>Submit</button>
     </div>
-    <div class="fill-feedback" id="anagram-feedback"></div>
+    <div class="fill-feedback" id="anagram-feedback" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
 
   // Build rack tiles
@@ -340,6 +371,7 @@ function renderAnagram(q, card) {
     tile.dataset.placed = 'false';
     tile.textContent = letter.toUpperCase();
     tile.onclick = () => anagramRackTileClick(tile, q);
+    labelClickControl(tile, `Add letter ${letter.toUpperCase()} from rack position ${idx + 1}`);
     rack.appendChild(tile);
   });
 }
@@ -361,6 +393,7 @@ function setAnagramRackTileUsed(tile, used, q) {
   tile.classList.toggle('tile-placeholder', used);
   tile.textContent = used ? '' : tile.dataset.letter.toUpperCase();
   tile.onclick = used ? null : () => anagramRackTileClick(tile, q);
+  setClickControlDisabled(tile, used);
   if (used) tile.setAttribute('aria-hidden', 'true');
   else tile.removeAttribute('aria-hidden');
 }
@@ -379,6 +412,7 @@ function makeAnagramAnswerTile(rackTile, q) {
   tile.textContent = rackTile.dataset.letter.toUpperCase();
   tile.removeAttribute('aria-hidden');
   tile.onclick = () => anagramAnswerTileClick(tile, q);
+  labelClickControl(tile, `Remove letter ${tile.textContent} from answer; return to rack position ${Number(rackTile.dataset.idx) + 1}`);
   return tile;
 }
 
@@ -387,10 +421,12 @@ function makeAnagramAnswerTile(rackTile, q) {
  */
 function anagramRackTileClick(rackTile, q) {
   if (rackTile.dataset.placed === 'true') return;
+  const restoreFocus = document.activeElement === rackTile;
   const answerTile = makeAnagramAnswerTile(rackTile, q);
   setAnagramRackTileUsed(rackTile, true, q);
   document.getElementById('anagram-answer').appendChild(answerTile);
   updateAnagramSubmitBtn(q.letters.length);
+  if (restoreFocus) answerTile.focus();
 }
 
 /**
@@ -399,9 +435,11 @@ function anagramRackTileClick(rackTile, q) {
 function anagramAnswerTileClick(tile, q) {
   const rackTile = document.getElementById(tile.dataset.rackId);
   if (!rackTile) return;
+  const restoreFocus = document.activeElement === tile;
   setAnagramRackTileUsed(rackTile, false, q);
   tile.remove();
   updateAnagramSubmitBtn(q.letters.length);
+  if (restoreFocus) rackTile.focus();
 }
 
 /**
@@ -418,8 +456,8 @@ function handleAnagramSubmit() {
 
   // Disable Submit button and all tile interaction
   document.getElementById('btn-anagram-submit').disabled = true;
-  answerEl.querySelectorAll('.anagram-tile').forEach(t => { t.onclick = null; });
-  document.getElementById('anagram-rack').querySelectorAll('.anagram-tile').forEach(t => { t.onclick = null; });
+  answerEl.querySelectorAll('.anagram-tile').forEach(t => { t.onclick = null; setClickControlDisabled(t, true); });
+  document.getElementById('anagram-rack').querySelectorAll('.anagram-tile').forEach(t => { t.onclick = null; setClickControlDisabled(t, true); });
 
   feedback.classList.add('show');
 
@@ -454,6 +492,7 @@ function handleAnagramSubmit() {
         const tile = makeAnagramAnswerTile(rackTile, q);
         setAnagramRackTileUsed(rackTile, true, q);
         tile.onclick = null;
+        setClickControlDisabled(tile, true);
         tile.classList.add('tile-giveup');
         answerEl.appendChild(tile);
         if (i === correctLetters.length - 1) {
@@ -519,7 +558,7 @@ function renderMatch(q, card) {
         <div id="match-defs"></div>
       </div>
     </div>
-    <div class="match-score-note" id="match-score-note"></div>
+    <div class="match-score-note" id="match-score-note" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
 
   renderMatchItems();
@@ -529,6 +568,9 @@ function renderMatchItems() {
   const q = matchState.q;
   const wordsDiv = document.getElementById('match-words');
   const defsDiv = document.getElementById('match-defs');
+  // Preserve keyboard focus across the existing redraw, without focusing controls on touch.
+  const focusedCol = [wordsDiv, defsDiv].find(col => col.contains(document.activeElement));
+  const focusedIndex = focusedCol ? Array.from(focusedCol.children).indexOf(document.activeElement) : -1;
   wordsDiv.innerHTML = '';
   defsDiv.innerHTML = '';
 
@@ -541,6 +583,8 @@ function renderMatchItems() {
       div.onclick = () => selectMatchWord(item.item);
     }
     div.innerHTML = `<span class="match-label">${italicise(item.item)}</span>`;
+    labelClickControl(div, `Select word or phrase: ${div.textContent}`, div.classList.contains('matched'));
+    div.setAttribute('aria-pressed', String(div.classList.contains('selected')));
     wordsDiv.appendChild(div);
   });
 
@@ -554,8 +598,19 @@ function renderMatchItems() {
       div.onclick = () => selectMatchDef(def);
     }
     div.innerHTML = `<span class="match-label">${italicise(def)}</span>`;
+    labelClickControl(div, `Select definition: ${div.textContent}`, div.classList.contains('matched'));
+    div.setAttribute('aria-pressed', String(div.classList.contains('selected')));
     defsDiv.appendChild(div);
   });
+
+  if (focusedCol && focusedIndex >= 0) {
+    const controls = Array.from(focusedCol.children);
+    const available = el => el.getAttribute('aria-disabled') !== 'true';
+    const otherCol = focusedCol === wordsDiv ? defsDiv : wordsDiv;
+    const target = controls.slice(focusedIndex).find(available) || controls.find(available)
+      || Array.from(otherCol.children).find(available);
+    if (target) target.focus();
+  }
 }
 
 function selectMatchWord(word) {
@@ -731,10 +786,12 @@ function playAgain() {
 
 // ---- CONFETTI (item 9) ----
 function launchConfetti() {
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const colours = ['#a78bfa','#06b6d4','#f59e0b','#10b981','#f472b6','#60a5fa'];
   for (let i = 0; i < 80; i++) {
     const el = document.createElement('div');
     el.className = 'confetti-piece';
+    el.setAttribute('aria-hidden', 'true');
     el.style.left = Math.random() * 100 + 'vw';
     el.style.background = colours[Math.floor(Math.random() * colours.length)];
     el.style.width = (8 + Math.random() * 8) + 'px';
@@ -747,11 +804,159 @@ function launchConfetti() {
   }
 }
 
+// ---- DISPLAY ACCESSIBILITY ----
+function syncFlashcardAccessibility() {
+  const card = document.getElementById('fc-card');
+  const description = document.getElementById('fc-description');
+  if (!card || !description) return;
+  const front = card.querySelector('.fc-front');
+  const back = card.querySelector('.fc-back');
+  if (!front || !back) return;
+
+  const flipped = card.classList.contains('flipped');
+  const text = id => (document.getElementById(id)?.textContent || '').replace(/\s+/g, ' ').trim();
+  const word = text(flipped ? 'fc-item-reminder' : 'fc-item');
+  card.setAttribute('aria-label', word ? `Flashcard: ${word}` : 'Flashcard');
+  card.setAttribute('aria-pressed', String(flipped));
+  front.setAttribute('aria-hidden', String(flipped));
+  back.setAttribute('aria-hidden', String(!flipped));
+
+  const details = [flipped ? 'Definition side.' : 'Word side.'];
+  if (flipped) {
+    const definition = text('fc-def');
+    const sentence = text('fc-sentence');
+    if (definition) details.push(`Definition: ${definition}`);
+    if (sentence) details.push(`Example sentence: ${sentence}`);
+    details.push('Activate to show the word.');
+  } else {
+    const pos = text('fc-pos');
+    const cefr = document.getElementById('fc-cefr');
+    if (pos) details.push(`Part of speech: ${pos}.`);
+    if (cefr && cefr.style.display !== 'none' && text('fc-cefr')) details.push(`CEFR level: ${text('fc-cefr')}.`);
+    details.push('Activate to reveal the definition.');
+  }
+  const nextDescription = details.join(' ');
+  if (description.textContent !== nextDescription) description.textContent = nextDescription;
+}
+
+function initDisplayAccessibility() {
+  const groups = ['term-group', 'unit-group', 'qcount-group', 'lang-group']
+    .map(id => document.getElementById(id)).filter(Boolean);
+  const syncPressed = () => groups.forEach(group => {
+    group.querySelectorAll('.opt-btn').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.classList.contains('selected')));
+    });
+  });
+  syncPressed();
+  // The engine remains the only owner of selection; observe class changes and rebuilt units.
+  const observer = new MutationObserver(syncPressed);
+  groups.forEach(group => observer.observe(group, {
+    attributes: true, attributeFilter: ['class'], childList: true, subtree: true
+  }));
+
+  syncFlashcardAccessibility();
+  const flashcard = document.getElementById('fc-card');
+  if (flashcard) {
+    // Covers render/navigation/shuffle/swipe and flips without taking over engine state.
+    // ARIA writes are excluded; the description is outside the observed card, avoiding loops.
+    const flashcardObserver = new MutationObserver(syncFlashcardAccessibility);
+    flashcardObserver.observe(flashcard, {
+      attributes: true, attributeFilter: ['class'], childList: true, characterData: true, subtree: true
+    });
+  }
+
+  [['hud-progress', 'Question progress'], ['hud-score', 'Score'], ['fc-counter', 'Flashcard progress']]
+    .forEach(([id, label]) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.setAttribute('role', 'status');
+      el.setAttribute('aria-live', 'polite');
+      el.setAttribute('aria-atomic', 'true');
+      el.setAttribute('aria-label', label);
+    });
+  // Intentionally exclude hud-timer: its hundredths must not generate live announcements.
+}
+
+// ---- DISPLAY LAYOUT ----
+const scheduleDisplayLayout = (() => {
+  const topbar = document.querySelector('.site-topbar');
+  const card = document.getElementById('fc-card');
+  const inner = document.getElementById('fc-card-inner');
+  const screen = document.getElementById('screen-flashcard');
+  let frame = null;
+  let resizeDelay = null;
+  let topbarHeight = -1;
+  let cardWidth = -1;
+
+  function syncLayout() {
+    frame = null;
+    if (topbar) {
+      const height = Math.ceil(topbar.getBoundingClientRect().height);
+      if (height !== topbarHeight) {
+        topbarHeight = height;
+        document.documentElement.style.setProperty('--topbar-height', height + 'px');
+      }
+    }
+    if (screen && screen.classList.contains('active') && card && inner
+        && card.getBoundingClientRect().width > 0
+        && inner.querySelector('.fc-front') && inner.querySelector('.fc-back')) {
+      // Remove stale heights BEFORE the engine reads the faces, so cards can also shrink.
+      card.style.minHeight = '';
+      inner.style.minHeight = '';
+      fcSyncHeight();
+    }
+  }
+
+  function schedule() {
+    if (frame === null) frame = requestAnimationFrame(syncLayout);
+  }
+
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.target === topbar) {
+          if (Math.ceil(topbar.getBoundingClientRect().height) !== topbarHeight) schedule();
+        } else if (entry.target === card) {
+          const width = entry.contentRect.width;
+          // Ignore height-only notifications caused by fcSyncHeight's own minHeight writes.
+          if (Math.abs(width - cardWidth) > 0.5) {
+            cardWidth = width;
+            schedule();
+          }
+        }
+      });
+    });
+    if (topbar) observer.observe(topbar);
+    if (card) observer.observe(card);
+  }
+
+  if (inner) {
+    // The engine replaces card text on navigation; do not observe its height/style mutations.
+    const observer = new MutationObserver(schedule);
+    observer.observe(inner, { childList: true, characterData: true, subtree: true });
+  }
+
+  const onResize = () => {
+    clearTimeout(resizeDelay);
+    resizeDelay = setTimeout(schedule, 120);
+  };
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('orientationchange', onResize, { passive: true });
+  window.addEventListener('load', schedule, { once: true });
+  if (document.fonts) {
+    document.fonts.ready.then(schedule);
+    if (document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', schedule);
+  }
+  schedule();
+  return schedule;
+})();
+
 // ============================================================
 // INIT
 // ============================================================
 selectLang('zh');
 validateData();
+initDisplayAccessibility();
 // Random title greeting
 (function() {
   const greetings = [

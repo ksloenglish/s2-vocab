@@ -33,7 +33,17 @@ This note gives a new agent enough context to resume work safely. It is delibera
 | `engine.js` | Question creation, distractors, matching allocation, anagrams and helper functions |
 | `ui.js` | DOM rendering, answer handlers, feedback, score/results and flashcards |
 
-The topbar’s rounded-square logo uses `assets/kslo-english-logo.png`. Preserve the image element and its `object-fit: contain` styling inside `.brand-logo`; do not replace it with the former text-only KSLO mark.
+The topbar’s rounded-square logo uses `assets/kslo-english-logo.png`. Preserve the image element and its `object-fit: contain` styling inside `.brand-logo`; do not replace it with the former text-only KSLO mark. Centre it with proportional padding, not edge-to-edge: the mobile container is `3rem` square, radius `0.62rem`, padding `0.48rem`. Its background follows the theme (Street Pop lime), not a fixed white plate. The original mark is white on transparency; the light theme uses CSS `brightness(0)` for legible dark ink without changing the image.
+
+### Street Pop display safeguards
+
+- Keep cream surfaces, lime selections, cobalt actions, dark outlines and bold self-hosted fonts; keep question surfaces quiet. Font files and their OFL licences live under `assets/fonts/`; no external JS or build step is needed.
+- For design-only work, leave `data.js` and `engine.js` unchanged unless a separate functional change is authorised. Retain existing IDs, handlers, defaults and answer-state classes.
+- Current unit selection is direct multi-selection, with **no All Units button**. First Term is Units 1/2/3; Second Term is Units 4/5/8. Unit 6 data remains archived outside `TERM_UNITS`.
+- Keep `--hint` dark amber on light surfaces. Original engine hint markup retains its gold inline colour; CSS recolours it so answer-replacement matching stays intact. Do not rewrite the engine hint strings for a palette change.
+- Measure the sticky header into `--topbar-height` so the revision toolbar never overlaps it. Recalculate flashcard content height after width/font/content changes, clear stale inline minima first, and ignore height-only resize-observer callbacks to prevent loops. Preserve the actual `rotateY(180deg)` hierarchy.
+- Retain accessible selection/answer states and keyboard activation for matching and anagrams. Keep skip links aimed at the active screen and expose only the current flashcard face to assistive technology. Honour reduced motion in both animations and explicit JavaScript scrolling.
+- Test over HTTP at 320px as well as phone, tablet, desktop and short landscape sizes. Check long definitions, full single-line anagram answer/reveal rows, stable rack positions (compare document coordinates, not viewport coordinates after auto-scroll), flashcard resizing, and sticky offsets. Keyboard-focus tests must use keyboard modality, not pointer-driven programmatic focus.
 
 ## Functional baseline to preserve
 

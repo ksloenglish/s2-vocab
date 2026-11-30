@@ -1,142 +1,168 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
-<title>S2 Vocab Revision – K S Lo English</title>
-<meta name="description" content="S2 Vocab Revision – Interactive vocabulary exercise for S2 students at HKMA K S Lo College.">
-<meta property="og:title" content="S2 Vocab Revision – K S Lo English">
-<meta property="og:description" content="S2 Vocab Revision – Practise your S2 vocabulary with MCQ, fill-in-the-blank, and matching questions.">
-<meta property="og:type" content="website">
-<link rel="stylesheet" href="style.css?v=v261023-231226">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#f5f2e9">
+  <title>S2 Vocab Revision – K S Lo English</title>
+  <meta name="description" content="S2 Vocab Revision – Interactive vocabulary exercise for S2 students at HKMA K S Lo College.">
+  <meta property="og:title" content="S2 Vocab Revision – K S Lo English">
+  <meta property="og:description" content="Practise your S2 vocabulary with multiple-choice questions, fill-in-the-blanks, matching, anagrams and revision flashcards.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/kslo-english-logo.png">
+  <link rel="preload" href="assets/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/archivo-black-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css?v=v261201-051011">
 </head>
 <body>
-<!-- ========== TOP BAR ========== -->
-<div class="site-topbar">
-  <div class="brand">
-    <div class="brand-logo"><img src="assets/kslo-english-logo.png" alt="K S Lo English logo"></div>
-    <div>
-      <div class="brand-name">K S Lo English</div>
-      <div class="brand-title">S2 Vocab Revision</div>
-    </div>
-  </div>
-</div>
-<!-- ========== TITLE SCREEN ========== -->
-<div id="screen-title" class="screen active">
-  <div class="site-header">
-    <h1 id="title-greeting"></h1>
-    <p>Choose your settings below to begin.</p>
-  </div>
-  <div class="setting-section">
-    <div class="setting-label"><span class="step-badge">1</span>School Term</div>
-    <div class="option-group" id="term-group">
-      <button class="opt-btn" data-term="1" onclick="selectTerm(1)">First Term</button>
-      <button class="opt-btn" data-term="2" onclick="selectTerm(2)">Second Term</button>
-    </div>
-  </div>
-  <div class="setting-section">
-    <div class="setting-label"><span class="step-badge">2</span>Unit</div>
-    <div id="unit-group" class="option-group">
-      <button class="opt-btn" disabled>—</button>
-    </div>
-  </div>
-  <div class="setting-section">
-    <div class="setting-label"><span class="step-badge">3</span>Number of Questions</div>
-    <div class="option-group" id="qcount-group">
-      <button class="opt-btn" data-q="10" onclick="selectQ(10)">10</button>
-      <button class="opt-btn" data-q="20" onclick="selectQ(20)">20</button>
-      <button class="opt-btn" data-q="30" onclick="selectQ(30)">30</button>
-      <button class="opt-btn" data-q="40" onclick="selectQ(40)">40</button>
-      <button class="opt-btn" data-q="50" onclick="selectQ(50)">50</button>
-      <button class="opt-btn" data-q="100" onclick="selectQ(100)">100</button>
-    </div>
-  </div>
-  <div class="setting-section">
-    <div class="setting-label"><span class="step-badge">4</span>Definition Language</div>
-    <div class="option-group" id="lang-group">
-      <button class="opt-btn selected" data-lang="zh" onclick="selectLang('zh')">中文</button>
-      <button class="opt-btn" data-lang="en" onclick="selectLang('en')">English</button>
-    </div>
-  </div>
-  <div class="btn-action-row">
-    <button class="btn-revision" id="btn-revision" disabled onclick="startRevision()">📖 Do Revision</button>
-    <button class="btn-start" id="btn-start" disabled onclick="startExercise()">Start Exercise ▶</button>
-  </div>
-</div>
-<!-- ========== EXERCISE SCREEN ========== -->
-<div id="screen-exercise" class="screen">
-  <div class="hud">
-    <div class="hud-item"><span class="label">Progress</span>&nbsp;<span class="value" id="hud-progress">1 / 10</span></div>
-    <div class="hud-item timer"><span class="label">⏱</span>&nbsp;<span class="value" id="hud-timer">00:00.00</span></div>
-    <div class="hud-item score"><span class="label">Score</span>&nbsp;<span class="value" id="hud-score">0</span></div>
-    <button class="btn-quit" onclick="quitToTitle()">✕ Quit</button>
-  </div>
-  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
-  <div class="q-card" id="q-card"><!-- question injected here --></div>
-  <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next Question →</button>
-</div>
-<!-- ========== RESULTS SCREEN ========== -->
-<div id="screen-results" class="screen">
-  <div class="site-header" style="margin-bottom:16px;">
-    <h1>Exercise Complete!</h1>
-  </div>
-  <div class="results-card">
-    <div class="results-label">Your Score</div>
-    <div class="results-score-big" id="res-score">—</div>
-    <div class="results-remark" id="res-remark">—</div>
-    <div class="results-meta">
-      <div class="results-meta-item"><div class="val" id="res-time">—</div><div class="lbl">Time</div></div>
-    </div>
-    <div class="divider"></div>
-    <div class="vocab-review" id="vocab-review-section">
-      <h3>Words Practised <span id="vocab-words-count" class="vocab-count"></span></h3>
-      <div class="vocab-list" id="vocab-words-list"></div>
-      <h3 style="margin-top:16px;">Phrases Practised <span id="vocab-phrases-count" class="vocab-count"></span></h3>
-      <div class="vocab-list" id="vocab-phrases-list"></div>
-    </div>
-    <button class="btn-play-again" onclick="playAgain()">Play Again ↺</button>
-  </div>
-</div>
-<!-- ========== FLASHCARD SCREEN ========== -->
-<div id="screen-flashcard" class="screen">
-  <div class="fc-topbar">
-    <button class="fc-btn-back" onclick="fcBackToTitle()">← Back</button>
-    <div class="fc-counter" id="fc-counter">1 / 1</div>
-    <button class="fc-btn-shuffle" onclick="fcShuffle()">⇄ Shuffle</button>
-  </div>
-  <div class="fc-area">
-    <div class="fc-card" id="fc-card" onclick="fcFlip()">
-      <div class="fc-card-inner" id="fc-card-inner">
-        <div class="fc-face fc-front">
-          <div class="fc-unit-badge" id="fc-unit-badge"></div>
-          <div class="fc-pos-row">
-            <div class="fc-pos" id="fc-pos"></div>
-            <div class="fc-cefr" id="fc-cefr" style="display:none"></div>
-          </div>
-          <div class="fc-item" id="fc-item"></div>
-          <div class="fc-tap-hint">Tap to reveal definition</div>
+  <a class="skip-link" href="#screen-title">Skip to vocabulary revision</a>
+  <header class="site-topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo"><img src="assets/kslo-english-logo.png" alt="K S Lo English logo" width="667" height="587"></div>
+        <div class="brand-copy">
+          <div class="brand-name">K S Lo English</div>
+          <div class="brand-title">S2 Vocab Revision</div>
         </div>
-        <div class="fc-face fc-back">
-          <div class="fc-unit-badge" id="fc-unit-badge-back"></div>
-          <div class="fc-item-reminder" id="fc-item-reminder"></div>
-          <div class="fc-def" id="fc-def"></div>
-          <div class="fc-sentence" id="fc-sentence"></div>
+      </div>
+      <div class="header-note" aria-hidden="true">Small words.<br><strong>Bigger you.</strong><span class="header-spark">✳</span></div>
+    </div>
+  </header>
+
+  <!-- Preserve screen IDs and bindings: the existing engine owns exercise state. -->
+  <main id="screen-title" class="screen active" tabindex="-1" aria-label="Set up vocabulary revision">
+    <div class="title-layout">
+      <div class="site-header hero">
+        <div class="hero-kicker">K S Lo English / S2</div>
+        <div class="hero-mark" aria-hidden="true">
+          <span class="hero-s2">S2</span>
+          <div class="star-sticker"><span>Words build<br>brighter<br>futures.</span></div>
+          <span class="hero-spark">✳</span>
+        </div>
+        <h1 id="title-greeting">Set your challenge!</h1>
+        <p>Choose your settings below to begin.</p>
+        <div class="hero-bottom" aria-hidden="true">
+          <span class="note-sticker">Better English.<br>Brighter you.</span>
+          <span class="hero-footnote">A little practice.<br>A lot of possibility.</span>
+        </div>
+      </div>
+      <div class="setup-panel">
+        <section class="setting-section" aria-labelledby="term-label">
+          <h2 class="setting-label" id="term-label"><span class="step-badge">1</span>School Term</h2>
+          <div class="option-group" id="term-group">
+            <button class="opt-btn" data-term="1" aria-pressed="false" onclick="selectTerm(1)">First Term</button>
+            <button class="opt-btn" data-term="2" aria-pressed="false" onclick="selectTerm(2)">Second Term</button>
+          </div>
+        </section>
+        <section class="setting-section" aria-labelledby="unit-label">
+          <h2 class="setting-label" id="unit-label"><span class="step-badge">2</span>Unit</h2>
+          <div id="unit-group" class="option-group"><button class="opt-btn" disabled>Choose a term first</button></div>
+          <p class="setting-help">Select one unit or mix a few.</p>
+        </section>
+        <section class="setting-section" aria-labelledby="qcount-label">
+          <h2 class="setting-label" id="qcount-label"><span class="step-badge">3</span>Number of Questions</h2>
+          <div class="option-group" id="qcount-group">
+            <button class="opt-btn" data-q="10" aria-pressed="false" onclick="selectQ(10)">10</button>
+            <button class="opt-btn" data-q="20" aria-pressed="false" onclick="selectQ(20)">20</button>
+            <button class="opt-btn" data-q="30" aria-pressed="false" onclick="selectQ(30)">30</button>
+            <button class="opt-btn" data-q="40" aria-pressed="false" onclick="selectQ(40)">40</button>
+            <button class="opt-btn" data-q="50" aria-pressed="false" onclick="selectQ(50)">50</button>
+            <button class="opt-btn" data-q="100" aria-pressed="false" onclick="selectQ(100)">100</button>
+          </div>
+        </section>
+        <section class="setting-section" aria-labelledby="language-label">
+          <h2 class="setting-label" id="language-label"><span class="step-badge">4</span>Definition Language</h2>
+          <div class="option-group" id="lang-group">
+            <button class="opt-btn selected" data-lang="zh" lang="zh-Hant" aria-pressed="true" onclick="selectLang('zh')">中文</button>
+            <button class="opt-btn" data-lang="en" aria-pressed="false" onclick="selectLang('en')">English</button>
+          </div>
+        </section>
+        <div class="btn-action-row">
+          <button class="btn-revision" id="btn-revision" disabled onclick="startRevision()">Do Revision <span aria-hidden="true">↗</span></button>
+          <button class="btn-start" id="btn-start" disabled onclick="startExercise()">Start Exercise <span aria-hidden="true">→</span></button>
         </div>
       </div>
     </div>
-    <div class="fc-nav">
-      <button class="fc-nav-btn" id="fc-prev" onclick="fcPrev()">‹ Prev</button>
-      <button class="fc-nav-btn" id="fc-next" onclick="fcNext()">Next ›</button>
+    <div class="home-caption" aria-hidden="true"><span>Your words. Your pace.</span><span>Learn today. Go further tomorrow.</span></div>
+  </main>
+
+  <main id="screen-exercise" class="screen" tabindex="-1" aria-label="Vocabulary exercise">
+    <div class="exercise-kicker">One question. One step forward.</div>
+    <div class="hud">
+      <div class="hud-item"><span class="label">Progress</span><span class="value" id="hud-progress">1 / 10</span></div>
+      <div class="hud-item timer"><span class="label">Time</span><span class="value" id="hud-timer">00:00.00</span></div>
+      <div class="hud-item score"><span class="label">Score</span><span class="value" id="hud-score">0</span></div>
+      <button class="btn-quit" onclick="quitToTitle()">✕ Quit</button>
     </div>
-  </div>
-</div>
-<!-- ========== FOOTER ========== -->
-<footer class="site-footer">
-  <div style="font-size:0.7rem;color:var(--text-muted);opacity:0.5;margin-bottom:4px;">v261023-231226</div>
-  &copy; <span id="copyright-year">2026</span> K S Lo English. All Rights Reserved.
-</footer>
-<script src="data.js?v=v261023-231226"></script>
-<script src="engine.js?v=v261023-231226"></script>
-<script src="ui.js?v=v261023-231226"></script>
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
+    <div class="q-card" id="q-card"><!-- question injected here --></div>
+    <button class="btn-next" id="btn-next" onclick="nextQuestion()">Next Question →</button>
+  </main>
+
+  <main id="screen-results" class="screen" tabindex="-1" aria-label="Exercise results">
+    <div class="site-header results-heading">
+      <div class="hero-kicker">Another session in the books.</div>
+      <h1>Exercise Complete!</h1>
+    </div>
+    <div class="results-card">
+      <div class="results-score-panel">
+        <div class="results-label">Your Score</div>
+        <div class="results-score-big" id="res-score">—</div>
+        <div class="results-remark" id="res-remark">—</div>
+        <div class="results-meta"><div class="results-meta-item"><div class="val" id="res-time">—</div><div class="lbl">Time</div></div></div>
+      </div>
+      <div class="divider"></div>
+      <div class="vocab-review" id="vocab-review-section">
+        <h3>Words Practised <span id="vocab-words-count" class="vocab-count"></span></h3>
+        <div class="vocab-list" id="vocab-words-list"></div>
+        <h3 class="phrases-heading">Phrases Practised <span id="vocab-phrases-count" class="vocab-count"></span></h3>
+        <div class="vocab-list" id="vocab-phrases-list"></div>
+      </div>
+      <button class="btn-play-again" onclick="playAgain()">Play Again ↺</button>
+    </div>
+  </main>
+
+  <main id="screen-flashcard" class="screen" tabindex="-1" aria-label="Revision flashcards">
+    <div class="fc-topbar">
+      <button class="fc-btn-back" onclick="fcBackToTitle()">← Back</button>
+      <div class="fc-counter" id="fc-counter">1 / 1</div>
+      <button class="fc-btn-shuffle" onclick="fcShuffle()">⇄ Shuffle</button>
+    </div>
+    <div class="fc-area">
+      <div class="revision-kicker">Meet your next word.</div>
+      <div class="fc-card" id="fc-card" onclick="fcFlip()" role="button" tabindex="0" aria-label="Flashcard" aria-describedby="fc-description" aria-pressed="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();fcFlip();}">
+        <div class="fc-card-inner" id="fc-card-inner">
+          <div class="fc-face fc-front" aria-hidden="false">
+            <div class="fc-unit-badge" id="fc-unit-badge"></div>
+            <div class="fc-pos-row"><div class="fc-pos" id="fc-pos"></div><div class="fc-cefr" id="fc-cefr" style="display:none"></div></div>
+            <div class="fc-item" id="fc-item"></div>
+            <div class="fc-tap-hint">Tap to reveal definition</div>
+          </div>
+          <div class="fc-face fc-back" aria-hidden="true">
+            <div class="fc-unit-badge" id="fc-unit-badge-back"></div>
+            <div class="fc-item-reminder" id="fc-item-reminder"></div>
+            <div class="fc-def" id="fc-def"></div>
+            <div class="fc-sentence" id="fc-sentence"></div>
+          </div>
+        </div>
+      </div>
+      <span id="fc-description" hidden>Word side. Activate to reveal the definition.</span>
+      <div class="fc-nav">
+        <button class="fc-nav-btn" id="fc-prev" onclick="fcPrev()">‹ Prev</button>
+        <button class="fc-nav-btn" id="fc-next" onclick="fcNext()">Next ›</button>
+      </div>
+      <p class="revision-note">Tap to flip. Swipe to explore.</p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-motto">Good words. Brighter futures.</span>
+      <div class="footer-credit">&copy; <span id="copyright-year">2026</span> K S Lo English. All Rights Reserved.<span class="version-stamp">v261201-051011</span></div>
+    </div>
+  </footer>
+  <script src="data.js?v=v261201-051011"></script>
+  <script src="engine.js?v=v261201-051011"></script>
+  <script src="ui.js?v=v261201-051011"></script>
 </body>
 </html>
