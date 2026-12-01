@@ -85,6 +85,14 @@ function matchUnitBadgeHTML(items) {
   return '';
 }
 
+// Display adapter only: keep engine hints intact and use identical HTML for reveals.
+function solidBlankHTML(html) {
+  const template = document.createElement('template');
+  template.innerHTML = html.replace(/(<span style="color:#FFD700;[^"]*">[^<]*<\/span>)?_{2,}/g,
+    (match, firstLetter = '') => `<span class="blank-hint">${firstLetter}<span class="blank-line" role="img" aria-label="blank"></span></span>`);
+  return template.innerHTML;
+}
+
 // ---- MCQ ----
 function renderMCQ(q, card) {
   const badgeLabel = (q.type === '1A' || q.type === '1B') ? 'Choose the correct word / phrase' : 'Choose the correct definition';
@@ -93,7 +101,7 @@ function renderMCQ(q, card) {
       <span class="q-type-badge badge-mcq">${badgeLabel}</span>
       ${unitBadgeHTML(q.item && q.item.unitId)}
     </div>
-    <div class="q-text">${q.prompt}</div>
+    <div class="q-text">${solidBlankHTML(q.prompt)}</div>
     <div class="mcq-options" id="mcq-opts"></div>
     <div class="def-reveal" id="def-reveal" role="status" aria-live="polite" aria-atomic="true"></div>
   `;
@@ -138,7 +146,7 @@ function renderFill2(q, card) {
       <span class="q-type-badge badge-fill">Fill in the Blanks</span>
       ${unitBadgeHTML(q.item && q.item.unitId)}
     </div>
-    <div class="q-text" id="q-prompt">${q.prompt}</div>
+    <div class="q-text" id="q-prompt">${solidBlankHTML(q.prompt)}</div>
     <div class="fill2-inputs">
       <div class="fill2-row">
         <label class="fill2-row-label" for="fill2-1">Blank 1</label>
@@ -204,8 +212,8 @@ function handleFill2() {
     if (qText && q.hints) {
       const ansStyle = 'color:var(--hint);font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em';
       let html = qText.innerHTML;
-      if (q.hints[0]) html = html.replace(q.hints[0], `<span style="${ansStyle}">${q.answers[0]}</span>`);
-      if (q.hints[1]) html = html.replace(q.hints[1], `<span style="${ansStyle}">${q.answers[1]}</span>`);
+      if (q.hints[0]) html = html.replace(solidBlankHTML(q.hints[0]), `<span style="${ansStyle}">${q.answers[0]}</span>`);
+      if (q.hints[1]) html = html.replace(solidBlankHTML(q.hints[1]), `<span style="${ansStyle}">${q.answers[1]}</span>`);
       qText.innerHTML = html;
     }
   }
@@ -226,7 +234,7 @@ function renderFill(q, card) {
       <span class="q-type-badge badge-fill">Fill in the Blank</span>
       ${unitBadgeHTML(q.item && q.item.unitId)}
     </div>
-    <div class="q-text" id="q-prompt">${q.prompt}</div>
+    <div class="q-text" id="q-prompt">${solidBlankHTML(q.prompt)}</div>
     <div class="fill-wrap">
       <input type="text" class="fill-input" id="fill-input" aria-label="Answer" aria-describedby="q-prompt" placeholder="Type your answer…" autocomplete="off" autocorrect="off" spellcheck="false" />
       <button class="btn-submit" id="btn-submit-fill" onclick="handleFill('${escapeForAttr(q.answer)}', '${escapeForAttr(q.revealDef)}', '${escapeForAttr(q.displayAnswer || q.answer)}', '${escapeForAttr(q.answerFull || '')}')">Submit</button>
@@ -285,10 +293,10 @@ function handleFill(correctAnswer, revealDef, displayAnswer, answerFull) {
     const qText = document.querySelector('.q-text');
     if (qText) {
       const answerSpan = `<span style="color:var(--hint);font-weight:800;font-size:1.1em;text-decoration:underline;letter-spacing:0.03em">${displayAnswer}</span>`;
-      // q.hint contains the HTML of the hint (first-letter + underscores); replace it with the answer span
+      // Match the displayed solid-line hint without mutating the original engine string.
       const currentQ = questions[currentQIndex];
       if (currentQ && currentQ.hint) {
-        qText.innerHTML = qText.innerHTML.replace(currentQ.hint, answerSpan);
+        qText.innerHTML = qText.innerHTML.replace(solidBlankHTML(currentQ.hint), answerSpan);
       }
     }
   }

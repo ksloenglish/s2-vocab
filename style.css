@@ -127,6 +127,9 @@ button:focus-visible, [role='button']:focus-visible, a:focus-visible, input:focu
 .unit-8 { background: #ffedb6; color: #674400; }
 .unit-mix { background: #e9e6dc; color: #49483f; }
 .q-text { width: 100%; color: var(--text); font-size: clamp(1.17rem, 2.5vw, 1.55rem); line-height: 1.8; font-weight: 650; overflow-wrap: anywhere; margin-bottom: 25px; }
+/* Uniform solid blanks never imply a letter count; keep hint letters with their line. */
+.blank-hint { display: inline-block; white-space: nowrap; }
+.blank-line { display: inline-block; width: 3em; border-bottom: 2px solid var(--text); vertical-align: -0.1em; }
 /* Source engine keeps its original gold hint markup. Recolour with CSS only. */
 .q-text span[style*='#FFD700'], .q-text span[style*='#ffd700'], .q-text span[style*='255, 215, 0'] { color: var(--hint) !important; }
 .def-reveal { display: none; margin-top: 20px; padding: 14px 16px; border: 1px solid #7fb496; border-left: 4px solid var(--success); border-radius: 6px; background: #e5f5e9; color: #215b39; font-size: 0.98rem; line-height: 1.6; overflow-wrap: anywhere; }
